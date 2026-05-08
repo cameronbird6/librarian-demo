@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Cbirddev\Librarian\Concerns\HasKnowledgeBase;
+use Cameronbird6\Librarian\Concerns\HasKnowledgeBase;
+use Database\Factories\CampaignFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Campaign extends Model
 {
-    /** @use HasFactory<\Database\Factories\CampaignFactory> */
+    /** @use HasFactory<CampaignFactory> */
     use HasFactory;
+
     use HasKnowledgeBase;
 
     protected string $kbPath = 'campaigns/{key}';

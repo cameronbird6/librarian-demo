@@ -1,12 +1,10 @@
 <?php
 
 use App\Models\Campaign;
-use Cbirddev\Librarian\Jobs\CompileKnowledgeBase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Cameronbird6\Librarian\Agents\CompilerAgent;
+use Cameronbird6\Librarian\Jobs\CompileKnowledgeBase;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
-
-uses(RefreshDatabase::class);
 
 test('sessions tab ingests content and queues compile', function () {
     $campaign = Campaign::factory()->create();
@@ -33,4 +31,36 @@ test('ask tab returns context text', function () {
         ->call('askQuestion')
         ->assertSet('context', fn (string $context): bool => str_contains($context, 'Knowledge-base context for'))
         ->assertSet('answer', fn (string $answer): bool => $answer !== '');
+});
+
+test('wiki tab state is Livewire-safe after refresh', function () {
+    $campaign = Campaign::factory()->create();
+
+    $campaign->kb()->ingest(
+        str_repeat('Lady Mirel met the party at Emberwatch and discussed Blackglass Hollow. ', 3),
+        'session-test',
+    );
+
+    CompilerAgent::fake([
+        [
+            'operations' => [
+                [
+                    'slug' => 'lady-mirel',
+                    'action' => 'create',
+                    'title' => 'Lady Mirel',
+                    'tags' => ['npc'],
+                    'body_markdown' => 'Lady Mirel is a scholar connected to [[blackglass-hollow]].',
+                    'reasoning' => 'The session text introduces her as a recurring NPC.',
+                ],
+            ],
+        ],
+    ]);
+
+    $campaign->kb()->compile();
+
+    Livewire::test('pages::dashboard')
+        ->call('refreshWiki')
+        ->assertSet('wikiByTag.npc.0.slug', 'lady-mirel')
+        ->assertSet('wikiByTag.npc.0.title', 'Lady Mirel')
+        ->assertSet('wikiByTag.npc.0.created_at', fn (?string $createdAt): bool => $createdAt === null || str_contains($createdAt, 'T'));
 });

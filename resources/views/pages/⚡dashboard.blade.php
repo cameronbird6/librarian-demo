@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Campaign;
-use Cbirddev\Librarian\Facades\KB;
-use Cbirddev\Librarian\Jobs\CompileKnowledgeBase;
+use Cameronbird6\Librarian\Facades\KB;
+use Cameronbird6\Librarian\Jobs\CompileKnowledgeBase;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -30,7 +30,7 @@ new #[Layout('layouts.guest')] #[Title('Librarian Demo Dashboard')] class extend
     public array $status = [];
 
     /**
-     * @var array<string, array<int, object>>
+     * @var array<string, list<array{title: string, slug: string, source: string, tags: list<string>, links: list<string>, created_at: ?string, updated_at: ?string}>>
      */
     public array $wikiByTag = [];
 
@@ -131,7 +131,17 @@ new #[Layout('layouts.guest')] #[Title('Librarian Demo Dashboard')] class extend
             $notes = $kb->byTag($tag);
 
             if ($notes !== []) {
-                $grouped[$tag] = $notes;
+                $grouped[$tag] = array_map(function (object $note): array {
+                    return [
+                        'title' => (string) ($note->title ?? ''),
+                        'slug' => (string) ($note->slug ?? ''),
+                        'source' => (string) ($note->source ?? ''),
+                        'tags' => array_values($note->tags ?? []),
+                        'links' => array_values($note->links ?? []),
+                        'created_at' => $note->createdAt instanceof \DateTimeInterface ? $note->createdAt->format(DATE_ATOM) : null,
+                        'updated_at' => $note->updatedAt instanceof \DateTimeInterface ? $note->updatedAt->format(DATE_ATOM) : null,
+                    ];
+                }, $notes);
             }
         }
 
@@ -212,9 +222,9 @@ new #[Layout('layouts.guest')] #[Title('Librarian Demo Dashboard')] class extend
                         <h3 class="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-300">{{ $tag }}</h3>
                         <ul class="mt-2 space-y-2">
                             @foreach ($notes as $note)
-                                <li wire:key="{{ $tag }}-{{ $note->slug }}" class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
-                                    <p class="text-sm font-medium">{{ $note->title }}</p>
-                                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-300">{{ $note->slug }}</p>
+                                <li wire:key="{{ $tag }}-{{ $note['slug'] }}" class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
+                                    <p class="text-sm font-medium">{{ $note['title'] }}</p>
+                                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-300">{{ $note['slug'] }}</p>
                                 </li>
                             @endforeach
                         </ul>

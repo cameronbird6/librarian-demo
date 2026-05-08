@@ -1,3 +1,5 @@
+/database/testing.sqlite
+/storage/app/kb-testing
 /.phpunit.cache
 /node_modules
 /public/build
