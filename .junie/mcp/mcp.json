@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/cameron/Library/Application Support/Herd/bin/php85",
+            "args": [
+                "/Users/cameron/Herd/librarian-demo/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
